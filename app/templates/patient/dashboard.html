@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Welcome {{ current_user.name }}</h1>
+    <div>
+        <a href="{{ url_for('patient.profile') }}" class="btn btn-sm btn-primary shadow-sm">Edit Profile</a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-secondary shadow-sm">Logout</a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Departments -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow mb-4 dashboard-stat-card border-left-primary">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Departments</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for spec in specializations %}
+                    <div
+                        class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                        {{ spec }}
+                        <a href="{{ url_for('patient.search_doctors', specialization=spec) }}"
+                            class="btn btn-sm btn-primary">View Details</a>
+                    </div>
+                    {% else %}
+                    <p class="text-muted p-3">No departments available.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="card shadow mb-4 dashboard-stat-card border-left-info">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-info">Upcoming Appointments</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>S.No.</th>
+                                <th>Doctor Name</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in upcoming %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ appointment.doctor.user.name }}</td>
+                                <td>{{ appointment.date }}</td>
+                                <td>{{ appointment.time }}</td>
+                                <td>
+                                    <a href="{{ url_for('patient.cancel_appointment', appointment_id=appointment.id) }}"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Cancel appointment?')">Cancel</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center">No upcoming appointments.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Patient History (Summary) -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4 dashboard-stat-card border-left-warning">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-warning">Patient History</h6>
+                <a href="{{ url_for('patient.history') }}" class="btn btn-sm btn-warning">View All</a>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    {% for appointment in past[:3] %}
+                    <li class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ appointment.doctor.user.name }}</h6>
+                            <small>{{ appointment.date }}</small>
+                        </div>
+                        <p class="mb-1 small text-muted">{{ appointment.treatment.diagnosis if appointment.treatment
+                            else 'No diagnosis' }}</p>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-center text-muted">No history available.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

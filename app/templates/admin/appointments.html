@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1"><i class="fas fa-calendar-alt text-primary"></i> All Appointments</h2>
+            <p class="text-muted mb-0">Manage and view all appointments in the system</p>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <span class="badge bg-primary px-3 py-2">
+                <i class="fas fa-list"></i> Total: {{ appointments|length }}
+            </span>
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Appointments Table Card -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 modern-table">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="ps-4"><i class="fas fa-hashtag me-2"></i>ID</th>
+                            <th><i class="fas fa-user me-2"></i>Patient</th>
+                            <th><i class="fas fa-user-md me-2"></i>Doctor</th>
+                            <th><i class="fas fa-stethoscope me-2"></i>Department</th>
+                            <th><i class="fas fa-calendar me-2"></i>Date</th>
+                            <th><i class="fas fa-clock me-2"></i>Time</th>
+                            <th><i class="fas fa-info-circle me-2"></i>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appointment in appointments %}
+                        <tr class="appointment-row">
+                            <td class="ps-4 fw-bold text-primary">#{{ appointment.id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div
+                                        class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                        {{ appointment.patient.name[0].upper() }}
+                                    </div>
+                                    <span class="fw-semibold">{{ appointment.patient.name }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                {% if appointment.doctor and appointment.doctor.user %}
+                                <div class="d-flex align-items-center">
+                                    <div
+                                        class="avatar-sm bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                        {{ appointment.doctor.user.name[0].upper() }}
+                                    </div>
+                                    <span class="fw-semibold">{{ appointment.doctor.user.name }}</span>
+                                </div>
+                                {% else %}
+                                <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if appointment.doctor %}
+                                <span class="badge bg-light text-dark border">
+                                    {{ appointment.doctor.specialization }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="text-muted">
+                                    <i class="far fa-calendar-alt me-1"></i>
+                                    {{ appointment.date.strftime('%b %d, %Y') }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="text-muted">
+                                    <i class="far fa-clock me-1"></i>
+                                    {{ appointment.time.strftime('%I:%M %p') }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ appointment.status.lower() }}">
+                                    {% if appointment.status == 'Booked' %}
+                                    <i class="fas fa-circle-notch"></i>
+                                    {% elif appointment.status == 'Completed' %}
+                                    <i class="fas fa-check-circle"></i>
+                                    {% else %}
+                                    <i class="fas fa-times-circle"></i>
+                                    {% endif %}
+                                    {{ appointment.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modern-table {
+        font-size: 0.95rem;
+    }
+
+    .table-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .table-header th {
+        border: none;
+        padding: 1rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+    }
+
+    .appointment-row {
+        transition: all 0.3s ease;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .appointment-row:hover {
+        background-color: #f8f9ff;
+        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .appointment-row td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    .avatar-sm {
+        width: 35px;
+        height: 35px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-booked {
+        background-color: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .status-completed {
+        background-color: #e8f5e9;
+        color: #388e3c;
+    }
+
+    .status-cancelled {
+        background-color: #ffebee;
+        color: #d32f2f;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .table-responsive {
+        border-radius: 15px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <h2 class="mb-4">Book Appointment with Dr. {{ doctor.user.name }}</h2>
+
+        <div class="row">
+            <!-- Doctor Info Card -->
+            <div class="col-md-5 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Doctor Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">{{ doctor.user.name }}</h5>
+                        <p class="text-muted mb-3">{{ doctor.specialization }}</p>
+                        <p class="card-text small">{{ doctor.bio }}</p>
+
+                        <hr>
+
+                        <h6 class="text-primary mb-3">Weekly Availability</h6>
+                        {% if availability and availability is mapping and 'Legacy' not in availability %}
+                        <div class="availability-grid">
+                            {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+                            %}
+                            {% set time = availability.get(day) %}
+                            {% if time %}
+                            <div
+                                class="d-flex justify-content-between align-items-center py-2 px-3 mb-2 bg-light rounded">
+                                <span class="fw-bold">{{ day }}</span>
+                                <span class="badge bg-success">{{ time }}</span>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted small">{{ availability.get('Legacy') or 'Not set' }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form Card -->
+            <div class="col-md-7 mb-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Appointment Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <form action="" method="post">
+                            {{ form.hidden_tag() }}
+                            <div class="mb-3">
+                                {{ form.date.label(class="form-label fw-bold") }}
+                                {{ form.date(class="form-control form-control-lg", type="date") }}
+                                {% for error in form.date.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="mb-3">
+                                {{ form.time.label(class="form-label fw-bold") }}
+                                {{ form.time(class="form-control form-control-lg", type="time") }}
+                                {% for error in form.time.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="mb-4">
+                                {{ form.notes.label(class="form-label fw-bold") }}
+                                {{ form.notes(class="form-control", rows=4, placeholder="Enter any specific concerns or
+                                notes...") }}
+                                {% for error in form.notes.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="d-grid gap-2">
+                                {{ form.submit(class="btn btn-success btn-lg") }}
+                                <a href="{{ url_for('patient.search_doctors') }}" class="btn btn-outline-secondary">Back
+                                    to Search</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

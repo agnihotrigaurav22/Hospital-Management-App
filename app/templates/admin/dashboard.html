@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Welcome Admin</h1>
+    <form class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search"
+        action="{{ url_for('admin.dashboard') }}" method="get">
+        <div class="input-group">
+            <input type="text" name="q" class="form-control bg-light border-0 small" placeholder="Search for..."
+                aria-label="Search" aria-describedby="basic-addon2" value="{{ search_query or '' }}">
+            <div class="input-group-append">
+                <button class="btn btn-primary" type="submit">
+                    Search
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="row">
+    <!-- Registered Doctors -->
+    <div class="col-xl-6 col-lg-6 mb-4">
+        <div class="card shadow mb-4 dashboard-stat-card border-left-primary">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">Registered Doctors</h6>
+                <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-sm btn-success shadow-sm"><i
+                        class="fas fa-plus fa-sm text-white-50"></i> Add New</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Spec.</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in doctors[:5] %}
+                            <tr>
+                                <td>{{ doctor.name }}</td>
+                                <td>{{ doctor.doctor_profile.specialization }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin.edit_doctor', id=doctor.id) }}"
+                                        class="btn btn-warning btn-sm btn-circle" title="Edit">E</a>
+                                    <a href="{{ url_for('admin.delete_doctor', id=doctor.id) }}"
+                                        class="btn btn-danger btn-sm btn-circle"
+                                        onclick="return confirm('Are you sure?')" title="Delete">D</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-2">
+                    <a href="{{ url_for('admin.doctors') }}">View All Doctors &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registered Patients -->
+    <div class="col-xl-6 col-lg-6 mb-4">
+        <div class="card shadow mb-4 dashboard-stat-card border-left-success">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-success">Registered Patients</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for patient in patients[:5] %}
+                            <tr>
+                                <td>{{ patient.name }}</td>
+                                <td>{{ patient.phone }}</td>
+                                <td>
+                                    <a href="{{ url_for('admin.edit_patient', id=patient.id) }}"
+                                        class="btn btn-warning btn-sm btn-circle" title="Edit">E</a>
+                                    <a href="{{ url_for('admin.delete_patient', id=patient.id) }}"
+                                        class="btn btn-danger btn-sm btn-circle"
+                                        onclick="return confirm('Are you sure?')" title="Delete">D</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-2">
+                    <a href="{{ url_for('admin.patients') }}">View All Patients &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Upcoming Appointments -->
+    <div class="col-xl-12 col-lg-12 mb-4">
+        <div class="card shadow mb-4 dashboard-stat-card border-left-info">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-info">Upcoming Appointments</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient Name</th>
+                                <th>Doctor Name</th>
+                                <th>Department</th>
+                                <th>Date & Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments[:5] %}
+                            <tr>
+                                <td>{{ appointment.id }}</td>
+                                <td>{{ appointment.patient.name }}</td>
+                                <td>{{ appointment.doctor.user.name }}</td>
+                                <td>{{ appointment.doctor.specialization }}</td>
+                                <td>{{ appointment.date }} {{ appointment.time }}</td>
+                                <td><span
+                                        class="status-badge {% if appointment.status == 'Booked' %}bg-booked{% elif appointment.status == 'Completed' %}bg-completed{% else %}bg-cancelled{% endif %}">{{
+                                        appointment.status }}</span></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-2">
+                    <a href="{{ url_for('admin.appointments') }}">View All Appointments &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
