@@ -71,54 +71,7 @@ python run.py
 - Username: `patient_zero`
 - Password: `password123`
 
-## Deployment on Vercel
-
-### Prerequisites
-- GitHub account
-- Vercel account (sign up at https://vercel.com)
-
-### Deployment Steps
-
-1. **Push to GitHub** (Already done!)
-   - Your code is at: https://github.com/23f3001592/Hospital-Management-App-V1
-
-2. **Deploy to Vercel**:
-   
-   **Option A: Using Vercel Dashboard (Recommended)**
-   - Go to https://vercel.com/new
-   - Click "Import Project"
-   - Select "Import Git Repository"
-   - Paste your GitHub repo URL: `https://github.com/23f3001592/Hospital-Management-App-V1`
-   - Click "Import"
-   - Vercel will auto-detect it's a Python project
-   - Click "Deploy"
-   
-   **Option B: Using Vercel CLI**
-   ```bash
-   # Install Vercel CLI
-   npm i -g vercel
-   
-   # Login to Vercel
-   vercel login
-   
-   # Deploy
-   vercel
-   ```
-
-3. **Important Notes for Vercel Deployment**:
-   - ⚠️ **SQLite Limitation**: Vercel's serverless environment doesn't support persistent SQLite databases
-   - The database will reset on each deployment
-   - For production, consider using:
-     - **PostgreSQL** (Vercel Postgres, Supabase, or Neon)
-     - **MySQL** (PlanetScale or Railway)
-     - **MongoDB** (MongoDB Atlas)
-
-4. **Environment Variables** (if needed):
-   - Go to your Vercel project settings
-   - Add environment variables under "Environment Variables"
-   - Example: `SECRET_KEY`, `DATABASE_URL`, etc.
-
-## Alternative Deployment Options
+## Deployment Options
 
 Since this app uses SQLite, here are better hosting options:
 
