@@ -1,190 +1,124 @@
-from flask import render_template, flash, redirect, url_for, request
-from flask_login import login_required, current_user
+from datetime import time, timedelta
+
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+
 from app import db
-from flask import Blueprint
-from app.models import User, Doctor, Appointment, Treatment
-from app.forms import RegistrationForm, DoctorProfileForm, PatientProfileForm
-from functools import wraps
+from app.access import only
+from app.clinic import DAYS, day_slots, now, slots_between
+from app.forms import DoctorProfileForm, NewDoctorForm, PatientProfileForm
+from app.models import Appointment, Doctor, User
+from app.routes.doctor import chosen_day, read_hours
 
 bp = Blueprint('admin', __name__)
 
-def admin_required(f):
-    @wraps(f)
-    def decorated_function(*args, **kwargs):
-        if not current_user.is_authenticated or current_user.role != 'admin':
-            flash('You do not have permission to access this page.')
-            return redirect(url_for('main.index'))
-        return f(*args, **kwargs)
-    return decorated_function
 
-@bp.route('/dashboard')
-@login_required
-@admin_required
+@bp.get('/dashboard')
+@only('admin')
 def dashboard():
-    doctors = User.query.filter_by(role='doctor').all()
-    patients = User.query.filter_by(role='patient').all()
-    appointments = Appointment.query.order_by(Appointment.date.desc()).all()
-    
-    doctor_count = len(doctors)
-    patient_count = len(patients)
-    appointment_count = len(appointments)
-    
-    # Search Logic
-    search_query = request.args.get('q')
-    if search_query:
-        doctors = User.query.filter(User.role == 'doctor', (User.name.ilike(f'%{search_query}%') | User.username.ilike(f'%{search_query}%'))).all()
-        patients = User.query.filter(User.role == 'patient', (User.name.ilike(f'%{search_query}%') | User.username.ilike(f'%{search_query}%') | User.phone.ilike(f'%{search_query}%'))).all()
-    
-    return render_template('admin/dashboard.html', 
-                           doctor_count=doctor_count, 
-                           patient_count=patient_count, 
-                           appointment_count=appointment_count,
-                           doctors=doctors,
-                           patients=patients,
-                           appointments=appointments,
-                           search_query=search_query)
+    day, columns = chosen_day(), list(slots_between(time(8), time(20)))
+    visits = Appointment.query.filter(Appointment.date == day, Appointment.status != 'Cancelled').all()
+    by_slot = {(v.doctor_id, v.time): v for v in visits}
+    doctors = Doctor.query.join(User).filter(User.open).order_by(Doctor.specialization, User.name).all()
+    rows = [(d, [(t, by_slot.get((d.id, t)), t in working) for t in columns]) for d in doctors for working in [set(day_slots(d, day))]]
+    return render_template('admin/dashboard.html', rows=rows, columns=columns, day=day, one=timedelta(days=1), visits=visits,
+                           waiting=sum(v.status == 'Booked' for v in visits))
 
-@bp.route('/doctors')
-@login_required
-@admin_required
+
+@bp.get('/doctors')
+@only('admin')
 def doctors():
-    doctors = User.query.filter_by(role='doctor').all()
-    return render_template('admin/doctors.html', doctors=doctors)
+    return render_template('admin/doctors.html', doctors=Doctor.query.join(User).order_by(User.open.desc(), User.name).all())
 
-@bp.route('/add_doctor', methods=['GET', 'POST'])
-@login_required
-@admin_required
+
+@bp.route('/doctors/new', methods=['GET', 'POST'])
+@only('admin')
 def add_doctor():
-    form = RegistrationForm()
+    form = NewDoctorForm()
     if form.validate_on_submit():
-        user = User(username=form.username.data, email=form.email.data, 
-                    role='doctor', name=form.name.data, 
-                    phone=form.phone.data, address=form.address.data)
-        user.set_password(form.password.data)
-        
-        # Create empty doctor profile
-        doctor_profile = Doctor(specialization='General', bio='', availability='')
-        user.doctor_profile = doctor_profile
-        
-        db.session.add(user)
-        db.session.add(doctor_profile)
-        db.session.commit()
-        flash('New doctor added successfully!')
-        return redirect(url_for('admin.doctors'))
-    return render_template('admin/add_doctor.html', title='Add Doctor', form=form)
-
-@bp.route('/edit_doctor/<int:id>', methods=['GET', 'POST'])
-@login_required
-@admin_required
-def edit_doctor(id):
-    import json
-    doctor_user = User.query.get_or_404(id)
-    if doctor_user.role != 'doctor':
-        flash('Invalid doctor ID')
-        return redirect(url_for('admin.doctors'))
-        
-    form = DoctorProfileForm()
-    if form.validate_on_submit():
-        doctor_user.doctor_profile.specialization = form.specialization.data
-        doctor_user.doctor_profile.bio = form.bio.data
-        
-        # Store weekly availability as JSON
-        availability_data = {
-            'Monday': form.monday.data,
-            'Tuesday': form.tuesday.data,
-            'Wednesday': form.wednesday.data,
-            'Thursday': form.thursday.data,
-            'Friday': form.friday.data,
-            'Saturday': form.saturday.data,
-            'Sunday': form.sunday.data
-        }
-        # Remove empty days
-        availability_data = {day: time for day, time in availability_data.items() if time}
-        doctor_user.doctor_profile.availability = json.dumps(availability_data)
-        
-        db.session.commit()
-        flash('Doctor profile updated.')
-        return redirect(url_for('admin.doctors'))
-    elif request.method == 'GET':
-        form.specialization.data = doctor_user.doctor_profile.specialization
-        form.bio.data = doctor_user.doctor_profile.bio
-        
-        # Load availability from JSON
         try:
-            availability = json.loads(doctor_user.doctor_profile.availability or '{}')
-            form.monday.data = availability.get('Monday', '')
-            form.tuesday.data = availability.get('Tuesday', '')
-            form.wednesday.data = availability.get('Wednesday', '')
-            form.thursday.data = availability.get('Thursday', '')
-            form.friday.data = availability.get('Friday', '')
-            form.saturday.data = availability.get('Saturday', '')
-            form.sunday.data = availability.get('Sunday', '')
-        except:
-            # If old format or invalid JSON, leave fields empty
-            pass
-        
-    return render_template('admin/edit_doctor.html', title='Edit Doctor', form=form, doctor=doctor_user)
+            hours = read_hours(request.form)
+        except ValueError as error:
+            flash(str(error))
+        else:
+            user = User(username=form.username.data, email=form.email.data, role='doctor', name=form.name.data, phone=form.phone.data)
+            user.set_password(form.password.data)
+            user.doctor_profile = Doctor(specialization=form.specialization.data, bio=form.bio.data, availability=hours)
+            db.session.add(user)
+            db.session.commit()
+            flash(f'{user.name} can now see patients.')
+            return redirect(url_for('admin.doctors'))
+    return render_template('form.html', title='Add a doctor', form=form, button='Add doctor', days=DAYS,
+                           hours={d: ['09:00', '17:00'] for d in DAYS[:5]})
 
-@bp.route('/delete_doctor/<int:id>')
-@login_required
-@admin_required
-def delete_doctor(id):
-    doctor_user = User.query.get_or_404(id)
-    if doctor_user.role == 'doctor':
-        db.session.delete(doctor_user)
-        db.session.commit()
-        flash('Doctor deleted.')
-    return redirect(url_for('admin.doctors'))
 
-@bp.route('/appointments')
-@login_required
-@admin_required
-def appointments():
-    appointments = Appointment.query.all()
-    return render_template('admin/appointments.html', appointments=appointments)
-
-@bp.route('/patients')
-@login_required
-@admin_required
-def patients():
-    patients = User.query.filter_by(role='patient').all()
-    return render_template('admin/patients.html', patients=patients)
-
-@bp.route('/edit_patient/<int:id>', methods=['GET', 'POST'])
-@login_required
-@admin_required
-def edit_patient(id):
-    patient = User.query.get_or_404(id)
-    if patient.role != 'patient':
-        flash('Invalid patient ID')
-        return redirect(url_for('admin.patients'))
-    
-    form = PatientProfileForm()
+@bp.route('/doctors/<int:id>', methods=['GET', 'POST'])
+@only('admin')
+def edit_doctor(id):
+    doctor = db.session.get(Doctor, id) or abort(404)
+    form = DoctorProfileForm(obj=doctor)
     if form.validate_on_submit():
-        patient.name = form.name.data
-        patient.phone = form.phone.data
-        patient.address = form.address.data
+        try:
+            doctor.availability = read_hours(request.form)
+        except ValueError as error:
+            flash(str(error))
+            return redirect(url_for('admin.edit_doctor', id=id))
+        form.populate_obj(doctor)
         db.session.commit()
-        flash('Patient profile updated.')
-        return redirect(url_for('admin.patients'))
-    elif request.method == 'GET':
-        form.name.data = patient.name
-        form.phone.data = patient.phone
-        form.address.data = patient.address
-        
-    return render_template('admin/edit_patient.html', title='Edit Patient', form=form, patient=patient)
+        flash('Saved.')
+        return redirect(url_for('admin.doctors'))
+    return render_template('form.html', title=doctor.user.name, form=form, button='Save', hours=doctor.hours, days=DAYS)
 
-@bp.route('/delete_patient/<int:id>')
-@login_required
-@admin_required
-def delete_patient(id):
-    patient = User.query.get_or_404(id)
-    if patient.role == 'patient':
-        # Delete appointments first to avoid foreign key constraint issues if not cascaded
-        appointments = Appointment.query.filter_by(patient_id=patient.id).all()
-        for appt in appointments:
-            db.session.delete(appt)
-        db.session.delete(patient)
+
+@bp.get('/patients')
+@only('admin')
+def patients():
+    q = request.args.get('q', '').strip()
+    rows = User.query.filter_by(role='patient').order_by(User.open.desc(), User.name)
+    if q:
+        rows = rows.filter(User.name.icontains(q, autoescape=True) | User.phone.icontains(q, autoescape=True))
+    return render_template('admin/patients.html', patients=rows.all(), q=q)
+
+
+@bp.route('/patients/<int:id>', methods=['GET', 'POST'])
+@only('admin')
+def edit_patient(id):
+    patient = db.session.get(User, id)
+    if not patient or patient.role != 'patient':
+        abort(404)
+    form = PatientProfileForm(obj=patient)
+    if form.validate_on_submit():
+        form.populate_obj(patient)
         db.session.commit()
-        flash('Patient deleted.')
-    return redirect(url_for('admin.patients'))
+        flash('Saved.')
+        return redirect(url_for('admin.patients'))
+    return render_template('form.html', title=patient.name, form=form, button='Save')
+
+
+@bp.post('/accounts/<int:id>')
+@only('admin')
+def set_open(id):
+    """Closing an account cancels what is coming up but keeps every past record."""
+    user = db.session.get(User, id)
+    if not user or user.role == 'admin':
+        abort(404)
+    user.open = request.form.get('open') == '1'
+    cancelled = 0
+    if not user.open:
+        mine = Appointment.patient_id == user.id if user.role == 'patient' else Appointment.doctor_id == user.doctor_profile.id
+        for a in Appointment.query.filter(mine, Appointment.status == 'Booked', Appointment.date >= now().date()):
+            a.status, cancelled = 'Cancelled', cancelled + 1
+    db.session.commit()
+    flash(f"{user.name}'s account is open again." if user.open else
+          f"{user.name}'s account is closed" + (f' and {cancelled} coming visits were cancelled.' if cancelled else '.'))
+    return redirect(url_for('admin.doctors' if user.role == 'doctor' else 'admin.patients'))
+
+
+@bp.post('/cancel/<int:appointment_id>')
+@only('admin')
+def cancel(appointment_id):
+    a = db.session.get(Appointment, appointment_id) or abort(404)
+    if a.status == 'Booked':
+        a.status = 'Cancelled'
+        db.session.commit()
+        flash(f"{a.patient.name}'s visit is cancelled.")
+    return redirect(url_for('admin.dashboard', day=a.date))

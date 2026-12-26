@@ -1,7 +1,22 @@
 import os
+import secrets
+
 
 class Config:
-    SECRET_KEY = os.environ.get('SECRET_KEY') or 'you-will-never-guess'
+    SECRET_KEY = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
         'sqlite:///' + os.path.join(os.path.abspath(os.path.dirname(__file__)), 'app.db')
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    # The clock on the hospital wall, wherever the server is.
+    TIMEZONE = os.environ.get('HOSPITAL_TIMEZONE', 'Asia/Kolkata')
+
+    # On the public demo every visitor gets a private copy of the sample data.
+    SANDBOX = bool(os.environ.get('VERCEL') or os.environ.get('SANDBOX'))
+    SANDBOX_DIR = os.environ.get('SANDBOX_DIR', '/tmp/hospital')
+
+    # Optional: gives the front desk account a password for normal login.
+    ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD')
+
+    WTF_CSRF_TIME_LIMIT = None
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    SESSION_COOKIE_SECURE = bool(os.environ.get('VERCEL'))

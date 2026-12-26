@@ -1,0 +1,5 @@
+{% extends 'base.html' %}
+{% block title %}Book a doctor{% endblock %}
+{% block body %}<div class="wrap page"><h1>Who do you need to see?</h1>
+  <nav class="depts" aria-label="Departments"><a href="{{ url_for('patient.doctors') }}"{% if not chosen %} aria-current="true"{% endif %} style="--c:#16231f">Everyone</a>{% for name, d in DEPARTMENTS.items() %}<a href="{{ url_for('patient.doctors', department=name) }}"{% if chosen == name %} aria-current="true"{% endif %} style="--c:{{ d.colour }}">{{ name }}</a>{% endfor %}</nav>
+  <ul class="people card">{% for d, free in doctors %}<li style="--c:{{ d.colour }}"><span class="spot"></span><div><h2>{{ d.user.name }}</h2><p class="soft">{{ d.specialization }}</p></div><p>{{ d.bio }}</p>{% if free %}<a class="btn" href="{{ url_for('patient.book', doctor_id=d.id) }}">{{ free[0]|day }}, {{ free[1]|clock }}</a>{% else %}<span class="soft">Fully booked</span>{% endif %}</li>{% else %}<li>No doctors in this department at the moment.</li>{% endfor %}</ul></div>{% endblock %}

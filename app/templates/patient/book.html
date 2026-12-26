@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% from '_parts.html' import csrf with context %}
+{% block title %}Book {{ doctor.user.name }}{% endblock %}
+{% block body %}<div class="wrap page" style="--c:{{ doctor.colour }}"><div><a href="{{ url_for('patient.doctors') }}">All doctors</a><h1 style="margin-top:8px">{{ doctor.user.name }}</h1><p style="margin-top:8px">{{ doctor.specialization }}. {{ doctor.bio }}</p></div>
+  <form method="post" class="card" id="book">{{ csrf() }}<input type="hidden" name="date" id="date">
+    <div class="days" role="tablist" aria-label="Day">{% for day, free, works in days %}<button type="button" role="tab" aria-selected="false" aria-controls="day{{ loop.index }}" data-date="{{ day }}"{% if not free %} disabled{% endif %}><strong>{{ '%s' % day.strftime('%a') }}</strong><span>{{ day.day }}</span><small>{{ free|length ~ ' free' if free else 'Full' if works else 'Off' }}</small></button>{% endfor %}</div>
+    {% for day, free, works in days if free %}<fieldset class="slots" id="day{{ (day - days[0][0]).days + 1 }}" hidden><legend>{{ day|day }}</legend>
+      {% for label, part in [('Morning', free|select('lt', noon)|list), ('Afternoon', free|select('ge', noon)|list)] if part %}<div><h2>{{ label }}</h2><div class="times">{% for s in part %}<label><input type="radio" name="time" value="{{ s.strftime('%H:%M') }}" required><span>{{ s|clock }}</span></label>{% endfor %}</div></div>{% endfor %}</fieldset>{% endfor %}
+    {% if days|selectattr(1)|list %}<div class="finish"><div><label for="notes">What is it about?</label><input id="notes" name="notes" maxlength="500" placeholder="The doctor will see this before you arrive"></div><button class="btn" id="confirm" disabled>Pick a time</button></div>{% else %}<p>Nothing is free in the next two weeks.</p>{% endif %}</form></div>{% endblock %}

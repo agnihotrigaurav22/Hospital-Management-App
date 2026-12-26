@@ -1,144 +1,58 @@
-# Hospital Management System
+# City Hospital
 
-A comprehensive web-based Hospital Management System built with Flask, featuring role-based access for Admins, Doctors, and Patients.
+A hospital booking system. Patients pick a real free time, doctors write the prescription, and the front desk sees the whole day.
 
-## Features
+**Try it: https://city-hospital-gaurav.vercel.app** (one click signs you in as a patient, a doctor or the front desk)
 
-### Admin Features
-- Manage doctors and patients
-- View all appointments
-- Add/Edit/Delete doctor profiles
-- Manage patient records
+![The home page, with a coloured line on the floor leading to each department's door](docs/home.jpg)
 
-### Doctor Features
-- View and manage appointments
-- Set weekly availability schedule
-- Record patient treatments
-- View patient medical history
-- Update profile and specialization
+Hospitals paint lines on the floor so people can find their way. Pick a department here and follow its line to the door.
 
-### Patient Features
-- Search for doctors by specialization
-- Book appointments with available doctors
-- View appointment history
-- View medical history and treatments
-- Update profile with age and gender information
+## What you can do
 
-## Tech Stack
+**As a patient**, choose a doctor and book a half hour that is really free. Your next visit, past diagnoses and prescriptions are on one page.
 
-- **Backend**: Flask (Python)
-- **Database**: SQLite
-- **Frontend**: HTML, CSS, Bootstrap 5, JavaScript
-- **Authentication**: Flask-Login
-- **Forms**: Flask-WTF
+![Choosing a time with a doctor](docs/booking.jpg)
+![The patient's page with their next visit](docs/patient.jpg)
 
-## Local Setup
+**As a doctor**, work down the day's list. Each visit shows the patient's history beside the prescription.
 
-1. Clone the repository:
+![The doctor's day as a list of visits](docs/doctor.jpg)
+![Writing a prescription](docs/visit.jpg)
+
+**As the front desk**, see every doctor's day in one grid, look up patients, and manage doctors and their hours.
+
+![Every doctor's day in one grid](docs/frontdesk.jpg)
+
+<img src="docs/phone.jpg" alt="The home page on a phone" width="280">
+
+## How it is built
+
+Python, Flask, SQLAlchemy and SQLite, with server-rendered pages and a little plain JavaScript.
+
+Worth reading in the code:
+
+- **No double booking.** The database has a unique index on doctor, date and time for every visit that isn't cancelled, so it refuses a second person even if both click at once ([`app/models.py`](app/models.py)).
+- **Records are kept.** Closing an account cancels what is coming up and leaves past visits alone.
+- **A private demo with no database server.** Every visitor to the live demo gets their own sample data. Their changes travel in a signed cookie, so any server can rebuild exactly what they saw ([`app/sandbox.py`](app/sandbox.py)). It resets after a day.
+
+## Run it yourself
+
 ```bash
-git clone https://github.com/23f3001592/Hospital-Management-App-V1.git
-cd Hospital-Management-App-V1
-```
-
-2. Install dependencies:
-```bash
+git clone https://github.com/agnihotrigaurav22/Hospital-Management-App.git
+cd Hospital-Management-App
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-```
-
-3. Initialize the database:
-```bash
-python init_db.py
-```
-
-4. Run the application:
-```bash
 python run.py
 ```
 
-5. Access the application at `http://localhost:5000`
+Open http://127.0.0.1:5000. The first run creates a database full of made-up data.
 
-## Default Credentials
+| Setting | What it does |
+| --- | --- |
+| `SECRET_KEY` | Keeps people signed in after a restart |
+| `ADMIN_PASSWORD` | Lets `frontdesk` sign in with a password. Set it before the first run |
+| `HOSPITAL_TIMEZONE` | The hospital's clock. `Asia/Kolkata` unless you change it |
+| `SANDBOX=1` | Gives every visitor their own data, as on the live demo |
 
-### Admin
-- Username: `admin`
-- Password: `admin123`
-
-### Doctor
-- Username: `dr_house`
-- Password: `password123`
-
-### Patient
-- Username: `patient_zero`
-- Password: `password123`
-
-## Deployment Options
-
-Since this app uses SQLite, here are better hosting options:
-
-### 1. **Railway** (Recommended for SQLite)
-- Supports persistent storage
-- Free tier available
-- Easy deployment from GitHub
-- Visit: https://railway.app
-
-### 2. **Render**
-- Supports persistent disks
-- Free tier available
-- Auto-deploy from GitHub
-- Visit: https://render.com
-
-### 3. **PythonAnywhere**
-- Specifically designed for Python apps
-- Supports SQLite
-- Free tier available
-- Visit: https://www.pythonanywhere.com
-
-## Project Structure
-
-```
-hospital_management/
-├── app/
-│   ├── __init__.py
-│   ├── models.py
-│   ├── forms.py
-│   ├── routes/
-│   │   ├── admin.py
-│   │   ├── auth.py
-│   │   ├── doctor.py
-│   │   ├── main.py
-│   │   └── patient.py
-│   ├── static/
-│   │   └── css/
-│   │       └── style.css
-│   └── templates/
-│       ├── base.html
-│       ├── index.html
-│       ├── admin/
-│       ├── doctor/
-│       ├── patient/
-│       └── auth/
-├── config.py
-├── run.py
-├── init_db.py
-├── requirements.txt
-└── vercel.json
-```
-
-## Database Schema
-
-- **User**: Stores user credentials and basic info (role, name, email, phone, address, age, gender)
-- **Doctor**: Doctor-specific info (specialization, bio, availability)
-- **Appointment**: Appointment records (patient, doctor, date, time, status, notes)
-- **Treatment**: Medical treatment records (appointment, diagnosis, prescription, notes)
-
-## UI/UX Features
-
-- Modern gradient homepage with animated floating cards
-- Soft lavender background theme throughout
-- Role-based dashboards with clean card layouts
-- Responsive design for all screen sizes
-- Interactive hover effects and smooth transitions
-- Comprehensive back navigation
-- Weekly availability calendar for doctors
-- Patient information cards with avatars
-- Color-coded status badges
+This is a student project with invented people. It isn't for real medical records. The typeface is Atkinson Hyperlegible Next, under the SIL Open Font License.
