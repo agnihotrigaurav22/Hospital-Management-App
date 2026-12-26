@@ -1,5 +1,37 @@
-{% extends 'base.html' %}
-{% from '_parts.html' import csrf with context %}
-{% block title %}Patients{% endblock %}
-{% block body %}<div class="wrap page"><div class="head"><h1>Patients</h1><form class="search" role="search"><label for="q">Name or phone</label><span><input id="q" type="search" name="q" value="{{ q }}"><button class="btn">Search</button></span></form></div>
-  {% if patients %}<div class="card scroll"><table class="list"><thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Visits</th><th>Last diagnosis</th><th></th></tr></thead><tbody>{% for p in patients %}{% set done = p.appointments|selectattr('treatment')|list %}<tr class="{{ '' if p.open else 'closed' }}"><td><a href="{{ url_for('admin.edit_patient', id=p.id) }}"><strong>{{ p.name }}</strong></a></td><td>{{ p.age if p.age is not none else '' }}</td><td>{{ p.phone or '' }}</td><td>{{ done|length }}</td><td>{{ done[-1].treatment.diagnosis if done else '' }}</td><td><form method="post" action="{{ url_for('admin.set_open', id=p.id) }}"{% if p.open %} data-ask="Close {{ p.name }}'s account? Their coming visits will be cancelled. Past records stay."{% endif %}>{{ csrf() }}<input type="hidden" name="open" value="{{ 0 if p.open else 1 }}"><button class="link">{{ 'Close account' if p.open else 'Open again' }}</button></form></td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="card">Nobody matches “{{ q }}”.</p>{% endif %}</div>{% endblock %}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Registered Patients</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for patient in patients %}
+        <tr>
+            <td>{{ patient.name }}</td>
+            <td>{{ patient.email }}</td>
+            <td>{{ patient.phone }}</td>
+            <td>{{ patient.address }}</td>
+            <td>
+                <a href="{{ url_for('admin.edit_patient', id=patient.id) }}" class="btn btn-warning btn-sm btn-circle"
+                    title="Edit">E</a>
+                <a href="{{ url_for('admin.delete_patient', id=patient.id) }}" class="btn btn-danger btn-sm btn-circle"
+                    onclick="return confirm('Are you sure?')" title="Delete">D</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

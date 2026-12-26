@@ -1,58 +1,127 @@
-# City Hospital
+# Hospital Management System
 
-A hospital booking system. Patients pick a real free time, doctors write the prescription, and the front desk sees the whole day.
+A comprehensive web-based Hospital Management System built with Flask, featuring role-based access for Admins, Doctors, and Patients.
 
-**Try it: https://city-hospital-gaurav.vercel.app** (one click signs you in as a patient, a doctor or the front desk)
+## Live Demo
 
-![The home page, with a coloured line on the floor leading to each department's door](docs/home.jpg)
+**https://city-hospital-gaurav.vercel.app**
 
-Hospitals paint lines on the floor so people can find their way. Pick a department here and follow its line to the door.
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin` | `admin123` |
+| Doctor | `dr_house` | `password123` |
+| Patient | `patient_zero` | `password123` |
 
-## What you can do
+Every visitor to the live demo gets a private copy of made-up data, which resets after a day, so feel free to change anything.
 
-**As a patient**, choose a doctor and book a half hour that is really free. Your next visit, past diagnoses and prescriptions are on one page.
+## Screenshots
 
-![Choosing a time with a doctor](docs/booking.jpg)
-![The patient's page with their next visit](docs/patient.jpg)
+![Home page](docs/home.jpg)
 
-**As a doctor**, work down the day's list. Each visit shows the patient's history beside the prescription.
+![Patient dashboard](docs/patient.jpg)
 
-![The doctor's day as a list of visits](docs/doctor.jpg)
-![Writing a prescription](docs/visit.jpg)
+![Booking an appointment](docs/booking.jpg)
 
-**As the front desk**, see every doctor's day in one grid, look up patients, and manage doctors and their hours.
+![Doctor dashboard](docs/doctor.jpg)
 
-![Every doctor's day in one grid](docs/frontdesk.jpg)
+![Admin dashboard](docs/admin.jpg)
 
-<img src="docs/phone.jpg" alt="The home page on a phone" width="280">
+## Features
 
-## How it is built
+### Admin Features
+- Manage doctors and patients
+- View all appointments
+- Add/Edit/Delete doctor profiles
+- Manage patient records
 
-Python, Flask, SQLAlchemy and SQLite, with server-rendered pages and a little plain JavaScript.
+### Doctor Features
+- View and manage appointments
+- Set weekly availability schedule
+- Record patient treatments
+- View patient medical history
+- Update profile and specialization
 
-Worth reading in the code:
+### Patient Features
+- Search for doctors by specialization
+- Book appointments with available doctors
+- View appointment history
+- View medical history and treatments
+- Update profile with age and gender information
 
-- **No double booking.** The database has a unique index on doctor, date and time for every visit that isn't cancelled, so it refuses a second person even if both click at once ([`app/models.py`](app/models.py)).
-- **Records are kept.** Closing an account cancels what is coming up and leaves past visits alone.
-- **A private demo with no database server.** Every visitor to the live demo gets their own sample data. Their changes travel in a signed cookie, so any server can rebuild exactly what they saw ([`app/sandbox.py`](app/sandbox.py)). It resets after a day.
+## Tech Stack
 
-## Run it yourself
+- **Backend**: Flask (Python)
+- **Database**: SQLite
+- **Frontend**: HTML, CSS, Bootstrap 5, JavaScript
+- **Authentication**: Flask-Login
+- **Forms**: Flask-WTF
 
+## Local Setup
+
+1. Clone the repository:
 ```bash
 git clone https://github.com/agnihotrigaurav22/Hospital-Management-App.git
 cd Hospital-Management-App
-python3 -m venv venv && source venv/bin/activate
+```
+
+2. Install dependencies:
+```bash
 pip install -r requirements.txt
+```
+
+3. Run the application:
+```bash
 python run.py
 ```
 
-Open http://127.0.0.1:5000. The first run creates a database full of made-up data.
+4. Access the application at `http://localhost:5000`
 
-| Setting | What it does |
-| --- | --- |
-| `SECRET_KEY` | Keeps people signed in after a restart |
-| `ADMIN_PASSWORD` | Lets `frontdesk` sign in with a password. Set it before the first run |
-| `HOSPITAL_TIMEZONE` | The hospital's clock. `Asia/Kolkata` unless you change it |
-| `SANDBOX=1` | Gives every visitor their own data, as on the live demo |
+The first run creates `app.db` with sample data. The logins above work here too. To use another admin password, set `ADMIN_PASSWORD` before the first run.
 
-This is a student project with invented people. It isn't for real medical records. The typeface is Atkinson Hyperlegible Next, under the SIL Open Font License.
+## Project Structure
+
+```
+hospital_management/
+├── app/
+│   ├── __init__.py
+│   ├── models.py
+│   ├── forms.py
+│   ├── routes/
+│   │   ├── admin.py
+│   │   ├── auth.py
+│   │   ├── doctor.py
+│   │   ├── main.py
+│   │   └── patient.py
+│   ├── static/
+│   │   └── css/
+│   │       └── style.css
+│   └── templates/
+│       ├── base.html
+│       ├── index.html
+│       ├── admin/
+│       ├── doctor/
+│       ├── patient/
+│       └── auth/
+├── config.py
+├── run.py
+└── requirements.txt
+```
+
+## Database Schema
+
+- **User**: Stores user credentials and basic info (role, name, email, phone, address, age, gender)
+- **Doctor**: Doctor-specific info (specialization, bio, availability)
+- **Appointment**: Appointment records (patient, doctor, date, time, status, notes)
+- **Treatment**: Medical treatment records (appointment, diagnosis, prescription, notes)
+
+## UI/UX Features
+
+- Modern gradient homepage with animated floating cards
+- Soft lavender background theme throughout
+- Role-based dashboards with clean card layouts
+- Responsive design for all screen sizes
+- Interactive hover effects and smooth transitions
+- Comprehensive back navigation
+- Weekly availability calendar for doctors
+- Patient information cards with avatars
+- Color-coded status badges

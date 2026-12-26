@@ -1,6 +1,76 @@
-{% extends 'base.html' %}
-{% from '_parts.html' import csrf, field, demo_buttons with context %}
-{% block title %}Register{% endblock %}
-{% block body %}<div class="wrap page pair"><div class="card"><h1>Register as a patient</h1>
-  <form class="fields" method="post">{{ csrf() }}{{ field(form.name) }}<div class="two">{{ field(form.email) }}{{ field(form.phone) }}</div><div class="two">{{ field(form.username) }}{{ field(form.password) }}</div><button class="btn">Register</button></form><p>Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p></div>
-  <div class="aside"><h2>Just looking around?</h2><p>You can open the app as any of these without an account.</p><div class="go">{{ demo_buttons() }}</div></div></div>{% endblock %}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-card" style="max-width: 600px;">
+    <div class="card shadow-lg">
+        <div class="card-header text-center bg-success text-white">
+            <h4 class="mb-0">Register Form</h4>
+        </div>
+        <div class="card-body p-4">
+            <form action="" method="post">
+                {{ form.hidden_tag() }}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.username.label(class="form-label text-muted small fw-bold") }}
+                        {{ form.username(class="form-control", placeholder="Username") }}
+                        {% for error in form.username.errors %}
+                        <span class="text-danger small">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.email.label(class="form-label text-muted small fw-bold") }}
+                        {{ form.email(class="form-control", placeholder="Email") }}
+                        {% for error in form.email.errors %}
+                        <span class="text-danger small">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.password.label(class="form-label text-muted small fw-bold") }}
+                        {{ form.password(class="form-control", placeholder="Password") }}
+                        {% for error in form.password.errors %}
+                        <span class="text-danger small">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.confirm_password.label(class="form-label text-muted small fw-bold") }}
+                        {{ form.confirm_password(class="form-control", placeholder="Repeat Password") }}
+                        {% for error in form.confirm_password.errors %}
+                        <span class="text-danger small">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    {{ form.name.label(class="form-label text-muted small fw-bold") }}
+                    {{ form.name(class="form-control", placeholder="Full Name") }}
+                    {% for error in form.name.errors %}
+                    <span class="text-danger small">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.phone.label(class="form-label text-muted small fw-bold") }}
+                    {{ form.phone(class="form-control", placeholder="Phone Number") }}
+                    {% for error in form.phone.errors %}
+                    <span class="text-danger small">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <div class="mb-3">
+                    {{ form.address.label(class="form-label text-muted small fw-bold") }}
+                    {{ form.address(class="form-control", placeholder="Address") }}
+                    {% for error in form.address.errors %}
+                    <span class="text-danger small">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                <div class="d-grid gap-2">
+                    {{ form.submit(class="btn btn-success btn-lg rounded-pill") }}
+                </div>
+            </form>
+            <div class="text-center mt-3">
+                <small class="text-muted">Already have an account? <a href="{{ url_for('auth.login') }}"
+                        class="fw-bold">Login</a></small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

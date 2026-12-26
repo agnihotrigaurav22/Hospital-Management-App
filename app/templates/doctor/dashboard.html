@@ -1,8 +1,99 @@
-{% extends 'base.html' %}
-{% from '_parts.html' import csrf, day_nav with context %}
-{% block title %}Your day{% endblock %}
-{% block body %}{% set left = visits|selectattr('status', 'eq', 'Booked')|list|length %}{% set today = day == now().date() %}
-<div class="wrap page" style="--c:{{ current_user.doctor_profile.colour }}"><div class="head"><div><h1>{% if today and left %}{{ left }} {{ 'person' if left == 1 else 'people' }} still to see{% elif today and visits %}Everyone has been seen{% elif visits %}{{ day|day }}: {{ visits|length }} {{ 'visit' if visits|length == 1 else 'visits' }}{% else %}Nobody is booked {{ day|day|lower if day|day in ['Today', 'Tomorrow', 'Yesterday'] else 'on ' ~ day|day }}{% endif %}</h1></div>{{ day_nav('doctor.dashboard', day, one) }}</div>
-  <div class="daygrid">{% if visits %}<ol class="rounds">{% set ns = namespace(marked=false) %}{% for v in visits %}{% if today and not ns.marked and v.time > now().time() %}{% set ns.marked = true %}<li class="nowline"><span>{{ now()|clock }}</span></li>{% endif %}
-      <li class="{{ v.status|lower }}{% if v is sameas up_next %} current{% endif %}"><time>{{ v.time|clock }}</time><div><h3><a href="{{ url_for('doctor.visit', appointment_id=v.id) }}">{{ v.patient.name }}</a></h3><p>{{ v.treatment.diagnosis if v.treatment else v.notes }}</p></div>{% if v.status == 'Booked' %}<form method="post" action="{{ url_for('doctor.cancel', appointment_id=v.id) }}" data-ask="Cancel {{ v.patient.name }}'s visit?">{{ csrf() }}<button class="link">Cancel</button></form>{% else %}<span class="soft">Done</span>{% endif %}</li>{% endfor %}</ol>{% endif %}
-    {% if up_next %}<aside class="upnext"><p>{{ 'Next in' if today else 'First in' }}, {{ up_next.time|clock }}</p><h2>{{ up_next.patient.name }}</h2><p>{{ up_next.notes }}{% if up_next.patient.age %}<br>{{ up_next.patient.age }} years old{% endif %}</p><a class="btn" href="{{ url_for('doctor.visit', appointment_id=up_next.id) }}">Start the visit</a></aside>{% endif %}</div></div>{% endblock %}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Welcome Dr. {{ current_user.name }}</h1>
+    <a href="{{ url_for('auth.logout') }}" class="btn btn-sm btn-secondary shadow-sm">Logout</a>
+</div>
+
+<div class="row">
+    <!-- Upcoming Appointments -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow mb-4 dashboard-stat-card border-left-primary">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Upcoming Appointments</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>S.No.</th>
+                                <th>Patient Name</th>
+                                <th>Patient History</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ appointment.patient.name }}</td>
+                                <td><a href="{{ url_for('doctor.patient_history', patient_id=appointment.patient_id) }}"
+                                        class="btn btn-info btn-sm">View</a></td>
+                                <td>
+                                    <a href="{{ url_for('doctor.treatment', appointment_id=appointment.id) }}"
+                                        class="btn btn-success btn-sm">Start Treatment</a>
+                                    <a href="{{ url_for('doctor.cancel_appointment', appointment_id=appointment.id) }}"
+                                        class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">No upcoming appointments.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Patient History (Placeholder for flow) -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Assigned Patients</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for appointment in appointments %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ appointment.patient.name }}
+                        <a href="{{ url_for('doctor.patient_history', patient_id=appointment.patient_id) }}"
+                            class="btn btn-sm btn-primary">View</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Availability -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4 dashboard-stat-card border-left-success">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-success">Doctor's Availability</h6>
+                <a href="{{ url_for('doctor.profile') }}" class="btn btn-sm btn-success">Edit</a>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">Weekly Schedule:</p>
+                <div class="bg-light rounded border p-3">
+                    {% if availability and availability is mapping %}
+                    <ul class="list-unstyled mb-0">
+                        {% for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                        <li class="d-flex justify-content-between mb-2">
+                            <span class="fw-bold">{{ day }}:</span>
+                            <span class="text-dark">{{ availability.get(day) or 'Not Available' }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p>{{ availability.get('Legacy') or "Availability not set." }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

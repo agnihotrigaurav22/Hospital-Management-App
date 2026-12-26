@@ -1,6 +1,41 @@
-{% extends 'base.html' %}
-{% from '_parts.html' import csrf with context %}
-{% block title %}Doctors{% endblock %}
-{% block body %}<div class="wrap page"><div class="head"><h1>Doctors</h1><a class="btn" href="{{ url_for('admin.add_doctor') }}">Add a doctor</a></div>
-  <ul class="people card">{% for d in doctors %}<li class="{{ '' if d.user.open else 'closed' }}" style="--c:{{ d.colour }}"><span class="spot"></span><div><h2><a href="{{ url_for('admin.edit_doctor', id=d.id) }}">{{ d.user.name }}</a></h2><p class="soft">{{ d.specialization }}</p></div><p>{% if d.user.open %}Works {{ d.hours|length }} days a week{% else %}Account closed{% endif %}</p>
-    <form method="post" action="{{ url_for('admin.set_open', id=d.user.id) }}"{% if d.user.open %} data-ask="Close {{ d.user.name }}'s account? Their coming visits will be cancelled. Past records stay."{% endif %}>{{ csrf() }}<input type="hidden" name="open" value="{{ 0 if d.user.open else 1 }}"><button class="link">{{ 'Close account' if d.user.open else 'Open again' }}</button></form></li>{% endfor %}</ul></div>{% endblock %}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Manage Doctors</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin.add_doctor') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add New Doctor
+        </a>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Specialization</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for doctor in doctors %}
+        <tr>
+            <td>{{ doctor.name }}</td>
+            <td>{{ doctor.doctor_profile.specialization }}</td>
+            <td>{{ doctor.email }}</td>
+            <td>{{ doctor.phone }}</td>
+            <td>
+                <a href="{{ url_for('admin.edit_doctor', id=doctor.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ url_for('admin.delete_doctor', id=doctor.id) }}" class="btn btn-sm btn-danger"
+                    onclick="return confirm('Are you sure?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

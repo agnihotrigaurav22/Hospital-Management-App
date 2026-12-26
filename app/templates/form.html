@@ -1,7 +1,0 @@
-{% extends 'base.html' %}
-{% from '_parts.html' import csrf, field with context %}
-{% block title %}{{ title }}{% endblock %}
-{% block body %}<div class="wrap page narrow"><h1>{{ title }}</h1><form class="card fields" method="post">{{ csrf() }}
-  {% for f in form if f.name != 'csrf_token' %}{{ field(f) }}{% endfor %}
-  {% if days is defined %}<fieldset class="hours"><legend>Working hours</legend>{% for d in days %}{% set h = hours.get(d) %}<div><label class="tick"><input type="checkbox"{% if h %} checked{% endif %} data-day>{{ d }}</label><span class="span"><input type="time" step="1800" name="{{ d }}_from" aria-label="{{ d }} start" value="{{ h[0] if h else '' }}"> to <input type="time" step="1800" name="{{ d }}_to" aria-label="{{ d }} end" value="{{ h[1] if h else '' }}"></span><span class="off soft">Day off</span></div>{% endfor %}</fieldset>{% endif %}
-  <button class="btn">{{ button }}</button></form></div>{% endblock %}
